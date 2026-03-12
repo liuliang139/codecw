@@ -61,7 +61,7 @@ typedef struct sockaddr_storage CWNetworkLev4Address;
 
 
 #define CW_MAX_DTLS_HEADER_SIZE 25     // see http://crypto.stanford.edu/~nagendra/papers/dtls.pdf
-#define CW_MAX_CAPWAP_HEADER_SIZE 8    // note: this include optional Wireless field
+#define CW_MAX_CAPWAP_HEADER_SIZE 24    // note: this include optional MAC and Wireless field
 
 #define CW_Board_Data_Max_Len 128
 #define CW_WTP_Descriptor_Encrypt_Count 16
@@ -77,6 +77,7 @@ typedef struct sockaddr_storage CWNetworkLev4Address;
 #define CW_MAX_MSG_LEN 1400        //每个分片消息的最大长度，应该略小于MTU
 
 //预分配编码内存块
+#define CW_PREBUF_COUNT      5          //预分配编码内存块的个数
 #define CW_HEAD_BUFFER_LEN   64        //消息头最大长度
 #define CW_IE_MAX_NUM        32        //单个消息的最大元素数量
 #define CW_IE_BUFFER_LEN     512       //单个元素的最大长度
@@ -167,20 +168,20 @@ typedef struct sockaddr_storage CWNetworkLev4Address;
 
 
 /******************** Message Type ********************/
-#define		CW_MSG_DISCOVERY_REQUEST			1
-#define		CW_MSG_DISCOVERY_RESPONSE			2
-#define		CW_MSG_JOIN_REQUEST				3
-#define		CW_MSG_JOIN_RESPONSE				4
-#define		CW_MSG_CONFIG_STATUS_REQUEST			5
-#define		CW_MSG_CONFIG_STATUS_RESPONSE			6
-#define		CW_MSG_CONFIG_UPDATE_REQUEST		7
-#define		CW_MSG_CONFIG_UPDATE_RESPONSE		8
+#define		CW_MSG_DISCOVERY_REQUEST			1               //ok
+#define		CW_MSG_DISCOVERY_RESPONSE			2               //ok
+#define		CW_MSG_JOIN_REQUEST				    3               //ok
+#define		CW_MSG_JOIN_RESPONSE				4               //ok
+#define		CW_MSG_CONFIG_STATUS_REQUEST		5               //ok
+#define		CW_MSG_CONFIG_STATUS_RESPONSE		6               //ok
+#define		CW_MSG_CONFIG_UPDATE_REQUEST		7               //ok
+#define		CW_MSG_CONFIG_UPDATE_RESPONSE		8               //ok
 #define 	CW_MSG_WTP_EVENT_REQUEST			9
 #define 	CW_MSG_WTP_EVENT_RESPONSE			10
-#define		CW_MSG_CHANGE_STATE_EVENT_REQUEST		11
-#define		CW_MSG_CHANGE_STATE_EVENT_RESPONSE		12
-#define		CW_MSG_ECHO_REQUEST				13
-#define		CW_MSG_ECHO_RESPONSE				14
+#define		CW_MSG_CHANGE_STATE_EVENT_REQUEST		11               //ok
+#define		CW_MSG_CHANGE_STATE_EVENT_RESPONSE		12               //ok
+#define		CW_MSG_ECHO_REQUEST				        13               //ok
+#define		CW_MSG_ECHO_RESPONSE				    14               //ok
 #define		CW_MSG_IMAGE_DATA_REQUEST			15
 #define		CW_MSG_IMAGE_DATA_RESPONSE			16
 #define		CW_MSG_RESET_REQUEST				17

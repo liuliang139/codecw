@@ -183,15 +183,7 @@ void telnets_command_proc(telnet_client_t *client, char *command)
             "  flog on      - Open file log\r\n"
             "  flog off     - Close file log\r\n"
             "  flog arg=x   - Open flog with level\r\n"
-            "  link         - Show manage link, ip link, com link stat\r\n"
-            "  phone        - Show telephone, link, call history\r\n"
-            "  channel      - Show channel status\r\n"
-            "  telnet stat  - Show telnet status\r\n"
-            "  route fdma   - Set FDMA route table\r\n"
-            "  route tdma   - Set TDMA route table\r\n"
-            "  test key     - Test key input\r\n"
-            "  test led     - Test LED output\r\n"
-            "  test lcd     - Test LCD display\r\n";
+            "  telnet stat  - Show telnet status\r\n";
 
         telnets_echo(client, help_msg, strlen(help_msg));
     }

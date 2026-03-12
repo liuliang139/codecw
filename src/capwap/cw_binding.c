@@ -99,8 +99,5 @@ CWBool CWDecodeTransportHeaderBinding(CWProtocolMessage *msgPtr, WirelessInfo *v
 	else if(valuesPtr->dataRate == 0) 
 	  msgPtr->data_msgType=CW_DATA_MSG_FRAME_TYPE;
 
-
-	CWDebugLog("RSSI: %d,  SNR: %d,  dataRate: %d", valuesPtr->RSSI, valuesPtr->SNR, valuesPtr->dataRate);
-
 	return CW_TRUE;
 }

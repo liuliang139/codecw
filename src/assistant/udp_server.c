@@ -210,57 +210,49 @@ void udp_server_recv(udp_server_t* server, char* buffer, int recv_len,
     Configuration Status Request
     Configuration Status Response
     Configuration Update Request
+    Configuration Update Response
+    Echo Request
+    Echo Response
     */
     
-    if(strncmp(buffer, "Discovery Request", 17) == 0)
-    {
+    if(strncmp(buffer, "Discovery Request", 17) == 0){
         capwap_DiscoveryReq_test(server, client_addr, client_addr_len, cwMsg);
     }
-    else if(strncmp(buffer, "Discovery Response", 18) == 0)
-    {
+    else if(strncmp(buffer, "Discovery Response", 18) == 0){
         capwap_DiscoveryRep_test(server, client_addr, client_addr_len, cwMsg);
     }
-    else if(strncmp(buffer, "Join Request", 12) == 0)
-    {
+    else if(strncmp(buffer, "Join Request", 12) == 0){
         capwap_JoinReq_test(server, client_addr, client_addr_len, cwMsg);
     }
-    else if(strncmp(buffer, "Join Response", 13) == 0)
-    {
+    else if(strncmp(buffer, "Join Response", 13) == 0){
         capwap_JoinResp_test(server, client_addr, client_addr_len, cwMsg);
     }
-    else if(strncmp(buffer, "Configuration Status Request", 28) == 0)
-    {
+    else if(strncmp(buffer, "Configuration Status Request", 28) == 0){
         capwap_ConfigureStatusReq_test(server, client_addr, client_addr_len, cwMsg);
-
     }
-    else if(strncmp(buffer, "Configuration Status Response", 29) == 0)
-    {
+    else if(strncmp(buffer, "Configuration Status Response", 29) == 0){
         capwap_ConfigureStatusResp_test(server, client_addr, client_addr_len, cwMsg);
-
     }
-    else if((strncmp(buffer, "Configuration Update Request", 28) == 0))
-    {
+    else if((strncmp(buffer, "Configuration Update Request", 28) == 0)){
         capwap_ConfigureUpdateReq_test(server, client_addr, client_addr_len, cwMsg);
-
     }
-    else if(strncmp(buffer, "Configuration Update Response", 29) == 0)
-    {
-        //capwap_ConfigureUpdateResp_test(server, client_addr, client_addr_len, cwMsg);
-        CWEncodeConfigUpdateResponse(cwMsg, CW_PROTOCOL_SUCCESS);
-
-        for(int i = 0; i < cwMsg->fragmentCount; i++)
-        {
-            CWDebugLog("Fragment %d: msgType=%d, resultCode=%d, dataLen=%d", 
-                        i, cwMsg->data_msgType, cwMsg->resultCode, cwMsg->data[i].len);
-
-            sendto(server->sockfd, cwMsg->data[i].msg, cwMsg->data[i].len, 0,
-                                        (struct sockaddr*)client_addr, client_addr_len);
-
-            //测试解码
-            int msgType = CWGetMessageType(cwMsg->data[i].msg, cwMsg->data[i].len);
-            CWDebugLog("Decoded Message Type: %d", msgType);
-
-        }
+    else if(strncmp(buffer, "Configuration Update Response", 29) == 0){
+        capwap_ConfigureUpdateResp_test(server, client_addr, client_addr_len, cwMsg);
+    }
+    else if(strncmp(buffer, "Change State Event Request", 26) == 0){
+        capwap_ChangeStateEventReq_test(server, client_addr, client_addr_len, cwMsg);
+    }
+    else if(strncmp(buffer, "Change State Event Response", 27) == 0){
+        capwap_ChangeStateEventResp_test(server, client_addr, client_addr_len, cwMsg);
+    }
+    else if(strncmp(buffer, "Echo Request", 12) == 0){
+        capwap_EchoReq_test(server, client_addr, client_addr_len, cwMsg);
+    }
+    else if(strncmp(buffer, "Echo Response", 13) == 0){
+        capwap_EchoResp_test(server, client_addr, client_addr_len, cwMsg);
+    }
+    else if(strncmp(buffer, "Keep Alive", 10) == 0){
+        capwap_KeepAlive_test(server, client_addr, client_addr_len, cwMsg);
     }
     else
     {

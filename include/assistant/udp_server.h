@@ -131,6 +131,26 @@ int capwap_ConfigureStatusResp_test(udp_server_t* server , struct sockaddr_in* c
 int capwap_ConfigureUpdateReq_test(udp_server_t* server , struct sockaddr_in* client_addr, 
                                    socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
 
+int capwap_ConfigureUpdateResp_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                   socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+int capwap_ChangeStateEventReq_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                    socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+int capwap_ChangeStateEventResp_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                   socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+int capwap_EchoReq_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                   socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+int capwap_EchoResp_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                   socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+int capwap_KeepAlive_test(udp_server_t* server , struct sockaddr_in* client_addr, 
+                                   socklen_t client_addr_len, CWEncodeBuffer *cwMsg);
+
+
+
 
 
 

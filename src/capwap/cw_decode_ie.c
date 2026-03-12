@@ -16,7 +16,7 @@ CWBool CWDecodeDiscoveryType(CWProtocolMessage *msgPtr, int len, CWDiscoveryRequ
 	}
 
 	valPtr->discoveryType = CWRetrieve8(msgPtr);
-	CWDebugLog("CWDecodeDiscoveryType, discoveryType: %d", valPtr->discoveryType);
+	CWDebugLog("CWDecodeDiscoveryType: discoveryType: %d", valPtr->discoveryType);
     return CW_TRUE;
 }
 
@@ -29,7 +29,7 @@ CWBool CWDecodeWTPFrameTunnelMode(CWProtocolMessage *msgPtr, int len, CWframeTun
 	}
 
 	*valPtr = CWRetrieve8(msgPtr);					
-	CWDebugLog("CWDecodeWTPFrameTunnelMode, TunnelMode: %d", *valPtr);
+	CWDebugLog("CWDecodeWTPFrameTunnelMode: TunnelMode: %d", *valPtr);
     return CW_TRUE;
 }
 
@@ -42,7 +42,7 @@ CWBool CWDecodeWTPMACType(CWProtocolMessage *msgPtr, int len, CWMACType *valPtr)
 	}
 
 	*valPtr = CWRetrieve8(msgPtr);
-	CWDebugLog("CWDecodeWTPMACType, MACType: %d", *valPtr);
+	CWDebugLog("CWDecodeWTPMACType: MACType: %d", *valPtr);
 	return CW_TRUE;
 	
 }
@@ -217,7 +217,7 @@ WTP Radio Info: nl80211 support
      |  Radio Type   |
      +-+-+-+-+-+-+-+-+
 */
-CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct radio_info *radio) 
+CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio) 
 {
 	if(msgPtr == NULL || radio == NULL || len != 5)
 	{
@@ -232,7 +232,7 @@ CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct ra
 
 	radio->radioType = CWRetrieve8(msgPtr);
 
-	CWDebugLog("CWDecodeWTPRadioInformation, radioID: %d, radioType: %d", radio->radioID, radio->radioType);
+	CWDebugLog("CWDecodeWTPRadioInformation: radioID: %d, radioType: %d", radio->radioID, radio->radioType);
 
 	return CW_TRUE;
 						
@@ -245,7 +245,7 @@ CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct ra
        |    Radio ID   |               Supported Rates...
        +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 */
-CWBool CWDecodeSupportedRates(CWProtocolMessage *msgPtr, int len, struct radio_info *radio) 
+CWBool CWDecodeSupportedRates(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio) 
 {
 	int ptr = 0;
 	char supportedRate = 0;
@@ -284,7 +284,7 @@ CWBool CWDecodeSupportedRates(CWProtocolMessage *msgPtr, int len, struct radio_i
        |    Radio ID   |    Reserved   |        Current Tx Power       |
        +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 */
-CWBool CWDecodeSupportedTxPower(CWProtocolMessage *msgPtr, int len, struct radio_info *radio) 
+CWBool CWDecodeSupportedTxPower(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio) 
 {
 	if(msgPtr == NULL || radio == NULL || len != 4)
 	{
@@ -308,7 +308,7 @@ CWBool CWDecodeSupportedTxPower(CWProtocolMessage *msgPtr, int len, struct radio
        |    Radio ID   |   Num Levels  |        Power Level [n]        |
        +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 */
-CWBool CWDecodeSupportedTxPowerLevel(CWProtocolMessage *msgPtr, int len, struct radio_info *radio) 
+CWBool CWDecodeSupportedTxPowerLevel(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio) 
 {
 	int ptr = 0;
 	u16 txPowerLevel = 0;
@@ -415,7 +415,8 @@ CWBool CWDecodeACDescriptor(CWProtocolMessage *msgPtr, int len, CWDiscoveryRespo
 	if(ptr != len)
 		return CWErrorRaise(CW_ERROR_INVALID_FORMAT, "AC Descriptor length mismatch");
 
-	CWDebugLog("AC Descriptor: stations=%d, limit=%d, activeWTPs=%d, maxWTPs=%d, security=%d, RMACField=%d, DTLSPolicy=%d, vendorInfosCount=%d", 
+	CWDebugLog("AC Descriptor: stations=%d, limit=%d, activeWTPs=%d, maxWTPs=%d, security=%d, \
+		        RMACField=%d, DTLSPolicy=%d, vendorInfosCount=%d", 
 				valPtr->stations, valPtr->limit, valPtr->activeWTPs, valPtr->maxWTPs, 
 				valPtr->security, valPtr->RMACField, valPtr->DTLSPolicy, valPtr->vendorInfosCount);
 
@@ -439,7 +440,7 @@ CWBool CWDecodeACName(CWProtocolMessage *msgPtr, int len, char *ACname, int name
 	CWRetrieveRawBytes(msgPtr, len, ACname);
 	ACname[len] = '\0'; 
 
-	CWDebugLog("CWDecodeACName, AC Name: %s", ACname);
+	CWDebugLog("CWDecodeACName: AC Name: %s", ACname);
 	return CW_TRUE;
 }
 
@@ -462,29 +463,9 @@ CWBool CWDecodeCWControlIPv4Addresses(CWProtocolMessage *msgPtr, int len, u32 *i
 	*ip = htonl(CWRetrieve32(msgPtr));
 	*wtpCount = CWRetrieve16(msgPtr);
 
-	CWDebugLog("CWDecodeCWControlIPv4Addresses, IP: %x, WTP Count: %d", *ip, *wtpCount);
+	CWDebugLog("CWDecodeCWControlIPv4Addresses: IP: %x, WTP Count: %d", *ip, *wtpCount);
 	return CW_TRUE;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//=======================未整改=========================================
 
 
 

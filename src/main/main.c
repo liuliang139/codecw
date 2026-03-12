@@ -127,92 +127,45 @@ void _selectThread()
 
 }
 
+
+
 void test_capwap_protocol()
 {
     struct cw_wtp wtp;
     struct cw_ac ac;
 
-    wtp.mtu = 1400;
+    wtp.discoveryType = 1;          // cfg
     wtp.ECN = 0;
-    strcpy(wtp.WTPLocation, "Jiangsu Nanjing Xin Zhi");
-    strcpy(wtp.WTPName, "WKAP Two");
-
 
     //板卡信息
-    wtp.discoveryType = 1;          // cfg
     wtp.vendorIdentifier = 0x09;
     wtp.wtpModelNumber = 0x5678;
     wtp.wtpSerialNumber = 0x7890;
     wtp.boardID = 0x1001;
     wtp.boardRevision = 0x1002;
-    wtp.macAddress[0] = 0x11;
-    wtp.macAddress[1] = 0x12;
-    wtp.macAddress[2] = 0x13;
-    wtp.macAddress[3] = 0x14;
-    wtp.macAddress[4] = 0x15;
-    wtp.macAddress[5] = 0x16;
+    memcpy(wtp.macAddress, "\x00\x11\x22\x33\x44\x55", 6);
 
     //版本信息
     strcpy(wtp.hardVer, "HW1.0");
     strcpy(wtp.softVer, "SW1.1");
     strcpy(wtp.bootVer, "BW1.2");
 
-    wtp.macType = 0; // Local MAC
-    wtp.frameTunnelMode = 2; // Local Bridging
+    wtp.macType = 0;          // Local MAC
+    wtp.frameTunnelMode = 2;  // Local Bridging
     wtp.maxRadios = 2;
     wtp.radiosInUse = 2;
     wtp.wbid = 1;
     wtp.encrypCapability = 0x0C; // 支持TKIP和CCMP加密
 
-    wtp.wirelessInfo.RSSI = -50; // 示例RSSI值
-    wtp.wirelessInfo.SNR = 30;   // 示例SNR值
-    wtp.wirelessInfo.dataRate = 150; // 示例数据速率，单位Mbps
-
     wtp.radios[0].radioID = 1;
     wtp.radios[0].radioType = 16; 
-    wtp.radios[0].radioState = 1; // 开启
-    wtp.radios[0].numSupportedRate = 3;
-    wtp.radios[0].supportedRate[0] = 0x82; // 1 Mbps
-    wtp.radios[0].supportedRate[1] = 0x84; // 2 Mbps
-    wtp.radios[0].supportedRate[2] = 0x8C; // 6 Mbps
-    wtp.radios[0].txPower = 20;          // 20 dBm
-    wtp.radios[0].numTxPowerLevel =2;
-    wtp.radios[0].txPowerLevel[0] = 20; // Level 1: 20 dBm
-    wtp.radios[0].txPowerLevel[1] = 30; // Level 2: 30 dBm
-    wtp.radios[0].firstChannel = 1;
-    wtp.radios[0].numChannels = 11;
-    wtp.radios[0].maxTxPower = 20; // 20 dBm
 
     wtp.radios[1].radioID = 2;
     wtp.radios[1].radioType = 32;
-    wtp.radios[1].radioState = 1; // 开启
-    wtp.radios[1].numSupportedRate = 3;
-    wtp.radios[1].supportedRate[0] = 0x98; // 30 Mbps
-    wtp.radios[1].supportedRate[1] = 0xA4; // 40 Mbps
-    wtp.radios[1].supportedRate[2] = 0xE0; // 50 Mbps
-    wtp.radios[1].txPower = 40;          // 40 dBm
-    wtp.radios[1].numTxPowerLevel =2;
-    wtp.radios[1].txPowerLevel[0] = 40; // Level 1: 40 dBm
-    wtp.radios[1].txPowerLevel[1] = 50; // Level 2: 50 dBm
-    wtp.radios[1].firstChannel = 36;
-    wtp.radios[1].numChannels = 8;
-    wtp.radios[1].maxTxPower = 40; // 40 dBm
-
-    wtp.ACNameCFGCount = 3;
-    strcpy(wtp.ACNameCFGs[0].ACName, "WKAC One");
-    wtp.ACNameCFGs[0].priority = 1; // 主AC
-    strcpy(wtp.ACNameCFGs[1].ACName, "WKAC Two");
-    wtp.ACNameCFGs[1].priority = 2; // 备1
-    strcpy(wtp.ACNameCFGs[2].ACName, "WKAC Three");
-    wtp.ACNameCFGs[2].priority = 3; // 备2
 
 
     //===============AC=================
-    ac.mtu = 1400;
-    ac.ctrlIPCount = 2;
-    ac.ctrlIP[0] = 0xC0A80101; //
-    ac.ctrlIP[1] = 0xC0A80102; //
-
+    ac.ECN = 0;
     ac.maxStations = 5000;
     ac.maxAPs = 500;
 
@@ -221,52 +174,9 @@ void test_capwap_protocol()
     ac.DTLSPolicy = 6;
     ac.vendorIdentifier = 0x07DB;
 
-    ac.ECN = 0;
-
     //版本信息
     strcpy(ac.hardVer, "HW1.001");
     strcpy(ac.softVer, "SW1.002");
-    strcpy(ac.acName, "WKAC one");
-    ac.priority = 1; //主AC优先级
-
-    ac.backupAcCount = 2; //备AC数量
-    strcpy(ac.backupACs[0].ACName, "WKAC Two");
-    ac.backupACs[0].priority = 2; //备AC优先级
-    ac.backupACs[0].ipAddr = 0xC0A80102; //备AC控制IP地址
-
-    strcpy(ac.backupACs[1].ACName, "WKAC Three");
-    ac.backupACs[1].priority = 3; //备AC优先级
-    ac.backupACs[1].ipAddr = 0xC0A80103; //备AC控制IP地址
-
-    ac.radios[0].radioID = 1;
-    ac.radios[0].radioType = 16; 
-    ac.radios[0].numSupportedRate = 3;
-    ac.radios[0].supportedRate[0] = 0x8B; // 5 Mbps
-    ac.radios[0].supportedRate[1] = 0x8C; // 20 Mbps
-    ac.radios[0].supportedRate[2] = 0x92; // 25 Mbps
-    ac.radios[0].txPower = 20;          // 20 dBm
-    ac.radios[0].numTxPowerLevel =2;
-    ac.radios[0].txPowerLevel[0] = 20; // Level 1: 20 dBm
-    ac.radios[0].txPowerLevel[1] = 30; // Level 2: 30 dBm
-    ac.radios[0].reportInterval = 180;
-
-    ac.radios[1].radioID = 2;
-    ac.radios[1].radioType = 32;
-    ac.radios[1].numSupportedRate = 3;
-    ac.radios[1].supportedRate[0] = 0xA4; // 30 Mbps
-    ac.radios[1].supportedRate[1] = 0xB0; // 40 Mbps
-    ac.radios[1].supportedRate[2] = 0xEC; // 50 Mbps
-    ac.radios[1].txPower = 40;          // 40 dBm
-    ac.radios[1].numTxPowerLevel =2;
-    ac.radios[1].txPowerLevel[0] = 40; // Level 1: 40 dBm
-    ac.radios[1].txPowerLevel[1] = 50; // Level 2: 50 dBm
-    ac.radios[1].reportInterval = 60;
-
-    ac.discoveryTimer = 30; // WTP发送Discovery消息的时间间隔，单位是秒
-    ac.echoTimer = 60;      // WTP发送Echo Request消息的时间间隔，单位是秒
-    ac.idleTimeout = 300;   // 无线客户端（如手机、笔记本）超时时间，单位是秒
-    ac.WTPFallback = 0;     
-
 
     CWInitWTP(&wtp);
     CWInitAC(&ac);
@@ -316,6 +226,7 @@ int main(int argc, char *argv[])
     //udp server 阻塞模式
     //test_udp_server_block(argc, argv);
 
+    //capwap协议测试
     test_capwap_protocol();
 
     //udp server 非阻塞模式

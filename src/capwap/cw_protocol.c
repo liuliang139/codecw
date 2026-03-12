@@ -104,7 +104,6 @@ void CWStoreMessage(CWProtocolMessage *msgPtr, CWProtocolMessage *msgToStorePtr)
 	(msgPtr->offset) += msgToStorePtr->offset;
 }
 
-//-----------------------后面去掉=----------------------------
 // stores len bytes in the message, increments the current offset in bytes.
 void CWStoreRawBytes(CWProtocolMessage *msgPtr, char *bytes, int len) {
 	CW_MEMCPY(&((msgPtr->msg)[(msgPtr->offset)]), bytes, len);

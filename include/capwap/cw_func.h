@@ -15,11 +15,15 @@ CWBool _CWErrorRaise(CWErrorCode code, const char *msg, const char *fileName, in
 unsigned int CWGetSeqNum();
 int CWGetFragmentID();
 
-int CWMappingPreBuf(CWProtocolMessage msgElems[], int count);
-void CWDeMapingPreBuf();
+int CWMappingPreBuf(CWProtocolMessage *transportHdr, 
+	                CWProtocolMessage *controlHdr, 
+					CWProtocolMessage *msg,
+	                CWProtocolMessage msgElems[], int count);
+void CWDeMapingPreBuf(int index);
 
 CWBool CWEncodeTransportHeaderBinding(CWProtocolMessage *transportHdrPtr, WirelessInfo *valuesPtr);
 CWBool CWDecodeTransportHeaderBinding(CWProtocolMessage *msgPtr, WirelessInfo *valuesPtr);
+
 CWBool CWDecodeTransportHeaderMACAddress(CWProtocolMessage *msgPtr, char *mac_ptr);
 
 
@@ -30,7 +34,7 @@ int CWEncodeDiscoveryRequest(CWEncodeBuffer *buffer, WirelessInfo *wInfo);
 CWBool CWDecodeDiscoveryRequestMessage(char *msg, int len, CWDiscoveryRequest *discoverReq);
 
 int CWEncodeDiscoveryResponse(CWEncodeBuffer *buffer, CWDiscoveryResponseArg *arg);
-CWBool CWDecodeDiscoveryResponseMessage(char *msg, int len, CWDiscoveryResponse *discoverResp) ;
+CWBool CWDecodeDiscoveryResponseMessage(char *msg, int len, CWDiscoveryResponse *discoverResp);
 
 
 int CWEncodeJoinRequest(CWEncodeBuffer *buffer, CWJoinRequestArg *arg);
@@ -41,19 +45,37 @@ int CWEncodeJoinResponse(CWEncodeBuffer *buffer, CWJoinResponseArg *arg);
 
 
 
-int CWEncodeConfigStatusRequest(CWEncodeBuffer *buffer, CWConfigureStatusRequestArg *arg) ;
+int CWEncodeConfigStatusRequest(CWEncodeBuffer *buffer, CWConfigureStatusRequestArg *arg);
 
 
 
-int CWEncodeConfigStatusResponse(CWEncodeBuffer *buffer) ;
+int CWEncodeConfigStatusResponse(CWEncodeBuffer *buffer, CWConfigureStatusResponseArg *arg);
 
 
 
-int CWEncodeConfigUpdateRequest(CWEncodeBuffer *buffer, CWConfigUpdateRequestArg *arg) ;
+int CWEncodeConfigUpdateRequest(CWEncodeBuffer *buffer, CWConfigUpdateRequestArg *arg);
 
 
 
-int CWEncodeConfigUpdateResponse(CWEncodeBuffer *buffer, CWProtocolResultCode code) ;
+int CWEncodeConfigUpdateResponse(CWEncodeBuffer *buffer, CWProtocolResultCode code);
+
+
+
+int CWEncodeChangeStateEventRequest(CWEncodeBuffer *buffer, CWChangeStateEventRequestArg *arg);
+
+
+int CWEncodeChangeStateEventResponse(CWEncodeBuffer *buffer, CWProtocolResultCode code);
+
+
+
+int CWEncodeEchoRequest(CWEncodeBuffer *buffer);
+
+
+
+int CWEncodeEchoResponse(CWEncodeBuffer *buffer);
+
+
+int CWEncodeKeep_alive(CWEncodeBuffer *buffer, char * sessionID);
 
 
 

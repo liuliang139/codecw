@@ -52,62 +52,132 @@ int CWGetFragmentID()
 	return r;
 }
 
-//Ó³ÉäÔ¤·ÖÅä±àÂëÄÚ´æ¿é
-int CWMappingPreBuf(CWProtocolMessage msgElems[], int count)
+//æ˜ å°„é¢„åˆ†é…ç¼–ç å†…å­˜å—, è¿”å›index
+int CWMappingPreBuf(CWProtocolMessage *transportHdr, 
+	                CWProtocolMessage *controlHdr, 
+					CWProtocolMessage *msg,
+	                CWProtocolMessage msgElems[], int count)
 {
-	if(gCw.preBuf == NULL)
+	static u32 nextIndex = 0;  //staticæ‰€æœ‰çº¿ç¨‹å…±äº«
+    int retry = CW_PREBUF_COUNT;
+
+	u32 index;
+
+	if(count > CW_IE_MAX_NUM )
 	{
-		CWErrorLog("CAPWAP encode need init first!");
+		CWErrorLog("Requested preBuf failed: count=%d", count);
 		return -1;
 	}
 
-	if(count > CW_IE_MAX_NUM || gCw.preBuf->using == 1)
+	if(transportHdr == NULL || controlHdr == NULL || msg == NULL)
 	{
-		CWErrorLog("Requested preBuf failed: count=%d, preBuf using=%d", count, gCw.preBuf->using);
+		CWErrorLog("Invalid message header pointers");
 		return -1;
 	}
 
-	gCw.preBuf->using = 1;
+	if(msgElems == NULL && count > 0)
+	{
+		CWErrorLog("Invalid message element pointers");
+		return -1;
+	}
+
+    // åŸå­é€’å¢è·å–ç´¢å¼•
+    do {
+        index = __sync_fetch_and_add(&nextIndex, 1) % CW_PREBUF_COUNT;
+        
+        if(gCw.preBuf[index] == NULL)
+        {
+            CWErrorLog("CAPWAP encode need init first!");
+            return -2;
+        }
+
+		if(gCw.preBuf[index]->using == 1)
+		{
+			CWErrorLog("Requested preBuf failed: index=%d, preBuf using=%d", index, gCw.preBuf[index]->using);
+			// å¦‚æœbufferè¢«å ç”¨ï¼Œç»§ç»­å°è¯•ä¸‹ä¸€ä¸ª
+		}
+		else
+		{
+			gCw.preBuf[index]->using = 1;
+			break;
+		}
+
+        retry--;
+
+    } while (retry > 0);
+
+
+	if (retry == 0) {
+        CWErrorLog("All preBuf are busy!");
+        return -3;
+    }
+
+	transportHdr->data_msgType = 0;
+	transportHdr->offset = 0;
+	transportHdr->msg = gCw.preBuf[index]->transHeadBuffer;
+
+	controlHdr->data_msgType = 0;
+	controlHdr->offset = 0;
+	controlHdr->msg = gCw.preBuf[index]->ctrolHeadBuffer;
+
+	msg->data_msgType = 0;
+	msg->offset = 0;
+	msg->msg = gCw.preBuf[index]->msgBuffer;
 
 	for(int i=0; i<count; i++)
 	{
 		msgElems[i].data_msgType = 0;
 		msgElems[i].offset = 0;
-		msgElems[i].msg = gCw.preBuf->ieBuffer[i];
+		msgElems[i].msg = gCw.preBuf[index]->ieBuffer[i];
 	}
 
-	return 0;
+	CWDebugLog("Mapped preBuf index: %d", index);
+
+	return index;
 }
 
 
-//È¥Ó³ÉäÔ¤·ÖÅä±àÂëÄÚ´æ¿é
-void CWDeMapingPreBuf()
+//å»æ˜ å°„é¢„åˆ†é…ç¼–ç å†…å­˜å—
+void CWDeMapingPreBuf(int index)
 {
-	if(gCw.preBuf != NULL)
+	if(index < 0 || index >= CW_PREBUF_COUNT)
 	{
-		gCw.preBuf->using = 0;
+		CWErrorLog("Invalid preBuf index: %d", index);
+		return;
 	}
+
+	if(gCw.preBuf[index] == NULL)
+	{
+		CWErrorLog("CAPWAP encode need init first!");
+		return;
+	}
+
+	gCw.preBuf[index]->using = 0;
 }
 
 
-//³õÊ¼»¯
+//åˆå§‹åŒ–
 CWBool CWInit(cw_log_callback_t cwDebugLog, cw_log_callback_t cwErrorLog) 
 {
+	int i = 0;
 	gCw.cwDebugLog = cwDebugLog;
 	gCw.cwErrorLog = cwErrorLog;
 
-	//Ô¤·ÖÅä±àÂëÄÚ´æ
-	gCw.preBuf = (CWPreBuffer *)calloc(1, sizeof(CWPreBuffer));
-	if(gCw.preBuf == NULL)
+	//é¢„åˆ†é…ç¼–ç å†…å­˜
+	for(i = 0; i < CW_PREBUF_COUNT; i++)
 	{
-		CWErrorLog("Failed to allocate memory for preBuf");
-		return CW_FALSE;
+		gCw.preBuf[i] = (CWPreBuffer *)calloc(1, sizeof(CWPreBuffer));
+		if(gCw.preBuf[i] == NULL)
+		{
+			CWErrorLog("Failed to allocate memory for preBuf[%d]", i);
+			return CW_FALSE;
+		}
 	}
 
 	return CW_TRUE;
 }
 
-//³õÊ¼»¯WTP
+//åˆå§‹åŒ–WTP
 CWBool CWInitWTP(struct cw_wtp *wtp) 
 {
 	if(wtp == NULL) 
@@ -118,7 +188,7 @@ CWBool CWInitWTP(struct cw_wtp *wtp)
 	return CW_TRUE;
 }
 
-//³õÊ¼»¯AC
+//åˆå§‹åŒ–AC
 CWBool CWInitAC(struct cw_ac *ac) 
 {
 	if(ac == NULL) 

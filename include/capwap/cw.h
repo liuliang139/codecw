@@ -14,12 +14,8 @@
 #include "cw_func.h"
 
 
-
-
 struct cw_wtp
 {
-    u16 mtu;             //最大传输单元，单位是字节
-
     CwWtpDiscoveryType        discoveryType;   //发现类型   1
     char ECN;                //拥塞控制， 0 - Limited ECN Support          1 – Full 和Limited ECN Support
 
@@ -29,12 +25,8 @@ struct cw_wtp
     u32 wtpSerialNumber;       //1 - WTP Serial Number
     u32 boardID;               //2 - Board ID
     u32 boardRevision;         //3 - Board Revision
-    char macAddress[6];         //4 - Base MAC Address  WTP 的Base MAC 地址
+    char macAddress[6];        //4 - Base MAC Address  WTP 的Base MAC 地址
     
-    char WTPLocation[CW_Board_Data_Max_Len];        //WTPLocation 位置
-    char WTPName[CW_Board_Data_Max_Len];            //WTP名称
-
-
     //版本信息
     char hardVer[CW_Board_Data_Max_Len];           //0 - Hardware Version：WTP 硬件版本号必须存在。
     char softVer[CW_Board_Data_Max_Len];           //1 - Active Software Version：WTP 运行的软件
@@ -46,10 +38,9 @@ struct cw_wtp
     //无线射频能力
     char maxRadios;              //最大无线电数量,  2.4GHz和5GHz各一个无线电口的AP，这个值为2
     char radiosInUse;            //正在使用的无线电数量
+    struct radio_info radios[CW_MAX_RADIO_NUM]; //每个无线电口的信息
 
     char wbid;                  //无线绑定ID,  IEEE 802.11 绑定（WBID = 1） 
-
-    WirelessInfo wirelessInfo;          //无线信息，包含RSSI、SNR和数据速率等
 
     //Encryption Capabilities for IEEE 802.11
     /*
@@ -64,22 +55,11 @@ struct cw_wtp
     */
     u16 encrypCapability; //加密能力
 
-    struct radio_info radios[CW_MAX_RADIO_NUM]; //每个无线电口的信息
-
-    //预配置的AC信息
-    char ACNameCFGCount;
-    struct ac_name_list ACNameCFGs[CW_AC_MAX_BACKUP_COUNT]; 
-
 };
 
 
 struct cw_ac
 {
-    u16 mtu;                    //最大传输单元，单位是字节
-
-    int ctrlIPCount;                            //AC控制IP地址数量
-    u32 ctrlIP[CW_AC_MAX_CTRL_IP_COUNT];        //AC控制IP地址
-
     char ECN;                //拥塞控制， 0 - Limited ECN Support          1 – Full 和Limited ECN Support
 
     int maxStations; //AC支持的最大Station(手机终端)数量
@@ -95,22 +75,6 @@ struct cw_ac
     //版本信息
     char hardVer[CW_Board_Data_Max_Len];           //0 - Hardware Version： 硬件版本号必须存在。
     char softVer[CW_Board_Data_Max_Len];           //1 - Active Software Version：运行的软件
-
-    char acName[CW_Board_Data_Max_Len];    //主AC名称
-    u8   priority;                         //主AC优先级  1最高
-
-    //备AC信息列表，包含备AC名称和优先级
-    char backupAcCount;
-    struct ac_name_list backupACs[CW_AC_MAX_BACKUP_COUNT]; 
-
-    struct radio_info radios[CW_MAX_RADIO_NUM]; //每个无线电口的信息
-
-    u16 discoveryTimer; //WTP发送Discovery消息的时间间隔，单位是秒
-    u16 echoTimer;      //WTP发送Echo Request消息的时间间隔，单位是秒
-    int idleTimeout;    //无线客户端（如手机、笔记本）超时时间，单位是秒
-
-    char WTPFallback;   //主AC可用时，WTP是否自动断开它目前连接的AC， 并连接到它的主AC
-
 };
 
 
@@ -122,8 +86,7 @@ struct cw_root_data
     cw_log_callback_t cwDebugLog;          //日志回调函数指针
     cw_log_callback_t cwErrorLog;          //日志回调函数指针
 
-
-    CWPreBuffer *preBuf; //预分配编码内存块，初始化时分配一次，编码时直接使用，避免频繁分配内存
+    CWPreBuffer *preBuf[CW_PREBUF_COUNT]; //预分配编码内存块，初始化时分配一次，编码时直接使用，避免频繁分配内存
 
 };
 

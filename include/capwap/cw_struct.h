@@ -93,19 +93,6 @@ typedef struct {
 	char *msg; 
 } CWProtocolMessage;
 
-//一个消息的编码内存块
-typedef struct {
-	int data_msgType;         //消息类型
-	int offset;               //tlv总长度
-	char msg[CW_MSG_BUFFER_LEN];
-} CWMsgBuffer;
-
-//一个元素IE的编码内存块
-typedef struct {
-	int data_msgType;         //消息类型
-	int offset;               //tlv总长度
-	char msg[CW_IE_BUFFER_LEN];
-} CWIeBuffer;
 
 
 //预分配编码内存块，初始化时分配一次，编码时直接使用，避免频繁分配内存
@@ -144,7 +131,7 @@ typedef struct {
 	CWMACType MACType;
 
 	int radioCount;
-	struct radio_info radio[CW_MAX_RADIO_NUM]; //每个无线电口的信息  //1 2.4G    2 5G
+	struct wtpRadioInfo radio[CW_MAX_RADIO_NUM]; //每个无线电口的信息  //1 2.4G    2 5G
 
 	//WTPglobalPhyInfo tmpPhyInfo;  //用于描述WTP上单个物理射频口（Radio）的完整配置和状态信息  
 	
@@ -178,7 +165,7 @@ typedef struct {
 	u32 ctrlIPWtps[CW_AC_MAX_CTRL_IP_COUNT];    //当前ip下的WTP数量
 
 	int radioCount;
-	struct radio_info radio[CW_MAX_RADIO_NUM]; //每个无线电口的信息  //1 2.4G    2 5G
+	struct wtpRadioInfo radio[CW_MAX_RADIO_NUM]; //每个无线电口的信息  //1 2.4G    2 5G
 
 } CWDiscoveryResponse;
 

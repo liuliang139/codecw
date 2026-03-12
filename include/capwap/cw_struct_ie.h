@@ -21,28 +21,32 @@ struct ac_name_list
 };
 
 
-struct radio_info
-{
-    u8 radioID;   //1 2.4G    2 5G
 
+struct wtpRadioInfo
+{
+    u8 radioID;   //1:2.4G    2:5G
     /*
         0 1 2 3 4 5 6 7
         +-+-+-+-+-+-+-+-+
         |R|E|X|C|N|G|A|B|
         +-+-+-+-+-+-+-+-+
-		
-	  E:   An IEEE 802.11be radio.   64   Wi-Fi 7
-	  X:   An IEEE 802.11ax radio.   32   Wi-Fi 6
-	  C:   An IEEE 802.11ac radio.   16   Wi-Fi 5
+        
+      E:   An IEEE 802.11be radio.   64   Wi-Fi 7
+      X:   An IEEE 802.11ax radio.   32   Wi-Fi 6
+      C:   An IEEE 802.11ac radio.   16   Wi-Fi 5
       N:   An IEEE 802.11n radio.    8    Wi-Fi 4
       G:   An IEEE 802.11g radio.    4
       A:   An IEEE 802.11a radio.    2
       B:   An IEEE 802.11b radio.    1
     */
     u8  radioType;
-	u8  radioState;   //0 – 保留  1 – 开启 2 – 关闭
+    u8  radioState;   //1 – 开启 2 – 关闭    0 – 保留
 
-	//=================AP发送======================
+	//6.9.  IEEE 802.11 Multi-Domain Capability  信道信息和最大功率
+	u16 firstChannel; //特定频段子带中允许使用的最低信道编号
+	u16 numChannels;  //特定频段子带中允许使用的信道数量
+	u16 maxTxPower;   //特定频段子带中允许使用的最大发射功率，单位是dBm
+
     //6.17.  IEEE 802.11 Supported Rates  Type: 1040 支持的速率，单位是500kbps
     //第0-6位：表示速率值（单位：0.5 Mbps）  第7位：表示是否为基本速率（1=基本速率，0=可选速率）
     int numSupportedRate;
@@ -55,15 +59,13 @@ struct radio_info
     int numTxPowerLevel;  
     u16 txPowerLevel[8];     //WTP支持的发射功率级别，单位是毫瓦 10mW、20mW、30mW、50mW、70mW、100mW.
 
+};
 
-	//=================AC发送======================
-	//6.9.  IEEE 802.11 Multi-Domain Capability  信道信息和最大功率
-	u16 firstChannel; //指某个特定频段子带中允许使用的最低信道编号
-	u16 numChannels;  //指某个特定频段子带中允许使用的信道数量
-	u16 maxTxPower;   //指某个特定频段子带中允许使用的最大发射功率，单位是dBm
 
-	u16 reportInterval; //WTP发送解密错误报告的时间间隔，单位是秒
-
+struct radio_info
+{
+    u8 radioID;   //1 2.4G    2 5G
+    u8  radioType;
 };
 
 

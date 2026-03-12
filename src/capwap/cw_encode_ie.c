@@ -660,6 +660,32 @@ CWBool CWEncodeElemRadioAdminState(CWProtocolMessage *msgPtr, u8 radioID, u8 rad
 	return cw_assemble_element(msgPtr, CW_IE_RADIO_ADMIN_STATE);
 }
 
+
+/* 
+4.6.34.  Radio Operational State  -Type:   32
+      0                   1                   2
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3
+     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+     |   Radio ID    |     State     |     Cause     |
+     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+*/
+CWBool CWEncodeElemRadioOperationalState(CWProtocolMessage *msgPtr, u8 radioID, u8 state, u8 cause) 
+{
+	if(msgPtr == NULL) 
+		return CWErrorRaise(CW_ERROR_WRONG_ARG, NULL);
+	
+	msgPtr->offset = CW_TL_BYTES; //预留TL字段位置，后续填充
+
+	CWStore8(msgPtr, radioID); // Radio ID
+	CWStore8(msgPtr, state); // Radio State
+	CWStore8(msgPtr, cause); // Radio cause
+
+	return cw_assemble_element(msgPtr, CW_IE_RADIO_OPERAT_STATE);
+}
+
+
+
+
 /* 
 4.6.38.  Statistics Timer -  Type: 36
       0                   1
@@ -963,7 +989,7 @@ CWBool CWEncodeTransportHeader(CWProtocolMessage *transportHdrPtr, CWTransportHe
 	CWSetField32(val,
 		     CW_TRANSPORT_HEADER_K_START,
 		     CW_TRANSPORT_HEADER_K_LEN,
-		     0);
+		     valuesPtr->isKeepAlive);
 
 	//Flags
 	CWSetField32(val,
@@ -1052,41 +1078,54 @@ CWBool cw_assemble_element(CWProtocolMessage *msgPtr, unsigned int type)
 }
 
 
+//获取分片个数
+int CWGetFragmentCount(CWProtocolMessage *pmsg) 
+{
+	int count = 0;
+	int PMTU = CW_MAX_MSG_LEN - CW_MAX_DTLS_HEADER_SIZE - CW_MAX_CAPWAP_HEADER_SIZE;
+
+	if(pmsg == NULL || PMTU <= (CW_MAX_DTLS_HEADER_SIZE + CW_MAX_CAPWAP_HEADER_SIZE)) 
+		return 0;
+
+	// Discovery messages never fragmented
+	if(pmsg->data_msgType == CW_MSG_DISCOVERY_REQUEST || pmsg->data_msgType == CW_MSG_DISCOVERY_RESPONSE) 
+		return 1;
+		
+	if(pmsg->offset <= PMTU) 
+		return 1;
+
+	PMTU = (PMTU/8)*8; // CAPWAP fragments are made of groups of 8 bytes
+	count = pmsg->offset / PMTU;
+	if((pmsg->offset % PMTU) != 0) 
+		count++;
+
+	CWDebugLog("Fragments #: %d", count);
+
+	return count;
+}
+
+
 /*
 * 组装一个消息
 */
-CWBool cw_assemble_message(CWEncodeBuffer *buffer, int PMTU, int seqNum, int msgType, 
-						 CWProtocolMessage msgElems[], const int msgElemNum, 
-						 CWProtocolMessage msgElemsBinding[], const int msgElemBindingNum, 
-						 int is_crypted, char *mac) 
+CWBool cw_assemble_message(CWEncodeBuffer *buffer, int seqNum, int msgType,
+						   CWProtocolMessage *pmsg, CWProtocolMessage *ptransportHdr,
+						   CWProtocolMessage *pcontrolHdr, WirelessInfo *wInfo,
+						   CWProtocolMessage msgElems[], const int msgElemNum, 
+						   CWProtocolMessage msgElemsBinding[], const int msgElemBindingNum, 
+						   int is_crypted, char *mac) 
 {
 	int i;
 	int msgElemsLen = 0;
 	CWTransportHead tmp_transport_head;
-
-	CWProtocolMessage transportHdr;
-	CWProtocolMessage controlHdr;
-	CWProtocolMessage msg;
-
+	
 	if(buffer == NULL || (msgElems == NULL && msgElemNum > 0) || 
-	   (msgElemsBinding == NULL && msgElemBindingNum > 0))
+	  (msgElemsBinding == NULL && msgElemBindingNum > 0))
 		return CWErrorRaise(CW_ERROR_WRONG_ARG, NULL);
 
 	buffer->data_msgType = msgType;
+	pmsg->data_msgType = msgType;
 
-	transportHdr.data_msgType = 0;
-	transportHdr.offset = 0;
-	transportHdr.msg = gCw.preBuf->transHeadBuffer;
-
-	controlHdr.data_msgType = 0;
-	controlHdr.offset = 0;
-	controlHdr.msg = gCw.preBuf->ctrolHeadBuffer;
-
-	msg.data_msgType = 0;
-	msg.offset = 0;
-	msg.msg = gCw.preBuf->msgBuffer;
-
-	
 	//Calculate the whole size of the Msg Elements	
 	for(i = 0; i < msgElemNum; i++) 
         msgElemsLen += msgElems[i].offset;
@@ -1095,42 +1134,31 @@ CWBool cw_assemble_message(CWEncodeBuffer *buffer, int PMTU, int seqNum, int msg
         msgElemsLen += msgElemsBinding[i].offset;
 
 	//组装控制头
-	if(!(CWEncodeControlHeader(&controlHdr, msgType, seqNum, msgElemsLen))) 
+	if(!(CWEncodeControlHeader(pcontrolHdr, msgType, seqNum, msgElemsLen))) 
     {
 		return CW_FALSE;
 	}
 	
     //将控制头和消息元素拼装成msg
-	CWStoreMessage(&msg, &controlHdr);
+	CWStoreMessage(pmsg, pcontrolHdr);
 	for(i = 0; i < msgElemNum; i++) 
     { 
-		CWStoreMessage(&msg, &msgElems[i]);
+		CWStoreMessage(pmsg, &msgElems[i]);
 	}
 
 	for(i = 0; i < msgElemBindingNum; i++) 
     { 
-		CWStoreMessage(&msg, &msgElemsBinding[i]);
+		CWStoreMessage(pmsg, &msgElemsBinding[i]);
 	}
 	
 	// handle fragmentation
-	PMTU = PMTU - CW_MAX_DTLS_HEADER_SIZE - CW_MAX_CAPWAP_HEADER_SIZE;
-	if(PMTU > 0) 
+	buffer->fragmentCount = CWGetFragmentCount(pmsg);
+	if(buffer->fragmentCount <= 0)
 	{
-		PMTU = (PMTU/8)*8; // CAPWAP fragments are made of groups of 8 bytes
-		if(PMTU == 0) 
-            goto cw_dont_fragment;
+        return CWErrorRaise(CW_ERROR_WRONG_ARG, "Message size is invalid for fragmentation");
+	}
 
-		buffer->fragmentCount = msg.offset / PMTU;
-		if((msg.offset % PMTU) != 0) 
-			buffer->fragmentCount++;
-		CWDebugLog("Fragments #: %d", buffer->fragmentCount);
-	}
-	else 
-	{
-	    cw_dont_fragment:
-		    buffer->fragmentCount = 1;
-	}
-	
+
 	//单个分片
 	if(buffer->fragmentCount == 1) 
     {
@@ -1144,30 +1172,31 @@ CWBool cw_assemble_message(CWEncodeBuffer *buffer, int PMTU, int seqNum, int msg
 			tmp_transport_head.hasRadioMAC = 1;
 		}
 
-		if(gCw.wtp.wirelessInfo.RSSI != 0) 
+		if(wInfo != NULL && wInfo->SNR != 0) 
 		{
-			memcpy(&tmp_transport_head.wireInfo, &gCw.wtp.wirelessInfo, sizeof(gCw.wtp.wirelessInfo));
+			memcpy(&tmp_transport_head.wireInfo, wInfo, sizeof(WirelessInfo));
 			tmp_transport_head.hasWireless = 1;
 		}
 
 		//组装传输头 Assemble Transport Header
-		if (!(CWEncodeTransportHeader(&transportHdr, &tmp_transport_head))) 
+		if (!(CWEncodeTransportHeader(ptransportHdr, &tmp_transport_head))) 
         {
 			return CW_FALSE;
 		}
 	
 		// assemble the message putting all the data consecutively
-		CWDataCopy(&buffer->data[0], &transportHdr);
-		CWDataCopy(&buffer->data[0], &msg);
+		CWDataCopy(&buffer->data[0], ptransportHdr);
+		CWDataCopy(&buffer->data[0], pmsg);
 
-		CWDebugLog("Message assembled in 1 fragment, msg size: %d bytes", msg.offset);
+		CWDebugLog("Message assembled in 1 fragment, msg size: %d bytes", pmsg->offset);
 	} 
-    else 
+    else //多个分片
     {
 		int fragID = CWGetFragmentID();
-		int totalSize = msg.offset;
+		int totalSize = pmsg->offset;
+		int PMTU = CW_MAX_MSG_LEN - CW_MAX_DTLS_HEADER_SIZE - CW_MAX_CAPWAP_HEADER_SIZE;
 
-		msg.offset = 0;
+		pmsg->offset = 0;
 	
 		for(i = 0; i < buffer->fragmentCount; i++) 
 		{ 
@@ -1175,7 +1204,7 @@ CWBool cw_assemble_message(CWEncodeBuffer *buffer, int PMTU, int seqNum, int msg
 			int fragSize;
 			
 			tmp_transport_head.isFragment = 1;
-			tmp_transport_head.fragmentOffset = msg.offset / 8;
+			tmp_transport_head.fragmentOffset = pmsg->offset / 8;
 			tmp_transport_head.fragmentID = fragID;
 			tmp_transport_head.payloadType = is_crypted;
 
@@ -1195,15 +1224,15 @@ CWBool cw_assemble_message(CWEncodeBuffer *buffer, int PMTU, int seqNum, int msg
 			CWDebugLog("Fragment #:%d, offset:%d, bytes stored:%d/%d", i, tmp_transport_head.fragmentOffset, fragSize, totalSize);
 			
 			// Assemble Transport Header for this fragment
-			if(!(CWEncodeTransportHeader(&transportHdr, &tmp_transport_head))) 
+			if(!(CWEncodeTransportHeader(ptransportHdr, &tmp_transport_head))) 
 			{
 				return CW_FALSE;
 			}
 
-			CWDataCopy(&buffer->data[i], &transportHdr);
-			CWDataCopy(&buffer->data[i], &msg);
+			CWDataCopy(&buffer->data[i], ptransportHdr);
+			CWDataCopy(&buffer->data[i], pmsg);
 
-			msg.offset += fragSize;
+			pmsg->offset += fragSize;
 		}
 	}
 	

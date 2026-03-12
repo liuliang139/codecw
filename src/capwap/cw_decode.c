@@ -20,8 +20,6 @@ CWBool CWDecodeTransportHeaderMACAddress(CWProtocolMessage *msgPtr,  char *mac_p
 	if(mac_len != 6) 
 		return CWErrorRaise(CW_ERROR_INVALID_FORMAT, "Wrong MAC Address Length in Transport Header");
 
-	CWDebugLog("MACAddress: len=%d", mac_len);
-
 	CWRetrieveRawBytes(msgPtr,mac_len, mac_ptr);
 
     msgPtr->offset += 1; // skip the padding byte to align to 8 bytes
@@ -161,7 +159,15 @@ CWBool CWDecodeTransportHeader(CWProtocolMessage *msgPtr, CWTransportHead *tHead
     {
         return CWErrorRaise(CW_ERROR_INVALID_FORMAT, "Transport Header Length Mismatch");
     }
-	
+
+	CWDebugLog("Transport Header: version=%d, payloadType=%d, headlen=%d, radioID=%d, wbid=%d, frameType=%d, \
+		        isFragment=%d, isLast=%d, hasRadioMAC=%d, hasWireless=%d, isKeepAlive=%d, fragmentID=%d, fragmentOffset=%d,\
+				RSSI: %d,  SNR: %d,  dataRate: %d",
+				tHead->version, tHead->payloadType, tHead->headlen, tHead->radioID, tHead->wbid,
+				tHead->frameType, tHead->isFragment, tHead->isLast, tHead->hasRadioMAC,
+				tHead->hasWireless, tHead->isKeepAlive, tHead->fragmentID, tHead->fragmentOffset,
+				tHead->wireInfo.RSSI, tHead->wireInfo.SNR, tHead->wireInfo.dataRate);
+
 	return CW_TRUE;
 }
 
@@ -177,7 +183,7 @@ CWBool CWDecodeControlHeader(CWProtocolMessage *msgPtr, CWControlHead *valPtr)
 	valPtr->msgElemsLen = CWRetrieve16(msgPtr);
 	CWRetrieve8(msgPtr);
 
-    CWDebugLog("Parse Control Header,  messageType: %d, seqNum: %d, msgLen: %d",
+    CWDebugLog("Control Header: messageType: %d, seqNum: %d, msgLen: %d",
                 valPtr->messageTypeValue, valPtr->seqNum, valPtr->msgElemsLen);
 
 	return CW_TRUE;
@@ -198,7 +204,7 @@ CWBool CWDecodeDiscoveryRequestMessage(char *msg, int len, CWDiscoveryRequest *d
 	if(msg == NULL || discoverReq == NULL) 
 		return CW_FALSE;
 
-	CWDebugLog("Parse Discovery Request");
+	CWDebugLog("---------------Parse Discovery Request-----------------");
 	
 	completeMsg.msg = msg;
 	completeMsg.offset = 0;

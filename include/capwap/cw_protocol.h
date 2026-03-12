@@ -35,13 +35,12 @@ CWBool CWDecodeControlHeader(CWProtocolMessage *msgPtr, CWControlHead *valPtr);
 
 
 //----------------------Assemble-----------------------------------/
-
-
-CWBool cw_assemble_message(CWEncodeBuffer *buffer,
-						 int PMTU, int seqNum, int msgTypeValue, 
-						 CWProtocolMessage msgElems[], const int msgElemNum, 
-						 CWProtocolMessage msgElemsBinding[], const int msgElemBindingNum, 
-						 int is_crypted, char *mac) ;
+CWBool cw_assemble_message(CWEncodeBuffer *buffer, int seqNum, int msgType,
+						   CWProtocolMessage *pmsg, CWProtocolMessage *ptransportHdr,
+						   CWProtocolMessage *pcontrolHdr, WirelessInfo *wInfo,
+						   CWProtocolMessage msgElems[], const int msgElemNum, 
+						   CWProtocolMessage msgElemsBinding[], const int msgElemBindingNum, 
+						   int is_crypted, char *mac);
 
 CWBool cw_assemble_element(CWProtocolMessage *msgPtr, unsigned int type);
 CWBool CWEncodeElemSessionID(CWProtocolMessage *msgPtr, char * sessionID);		//32
@@ -87,7 +86,7 @@ CWBool CWEncodeElemWTPFallback (CWProtocolMessage *msgPtr, char WTPFallback) ;
 CWBool CWEncodeElemVendorSpecificPayload(CWProtocolMessage *msgPtr, u32 vendorID, u16 elementID, char *data, int dataLen) ;
 CWBool CWEncodeElemACTimestamp(CWProtocolMessage *msgPtr, u32 timestamp) ;
 
-
+CWBool CWEncodeElemRadioOperationalState(CWProtocolMessage *msgPtr, u8 radioID, u8 state, u8 cause) ;
 
 
 
@@ -102,8 +101,8 @@ CWBool CWDecodeWTPDescriptor(CWProtocolMessage *msgPtr, int len, CWWTPDescriptor
 CWBool CWDecodeWTPFrameTunnelMode(CWProtocolMessage *msgPtr, int len, CWframeTunnelMode *valPtr);			//38
 
 CWBool CWDecodeWTPMACType(CWProtocolMessage *msgPtr, int len, CWMACType *valPtr);				//40
-CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct radio_info *radio);	//1048
-CWBool CWDecodeSupportedRates(CWProtocolMessage *msgPtr, int len, struct radio_info *radio) ;				//1040
+CWBool CWDecodeWTPRadioInformation(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio);	//1048
+CWBool CWDecodeSupportedRates(CWProtocolMessage *msgPtr, int len, struct wtpRadioInfo *radio) ;				//1040
 
 CWBool CWDecodeCWControlIPv4Addresses(CWProtocolMessage *msgPtr, int len, u32 *ip, u32 *wtpCount) ;	//10
 
